@@ -63,6 +63,8 @@ function Set-CippApiAuth {
         $AllAudiences = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
         foreach ($id in $AllAppIds) {
             [void]$AllAudiences.Add("api://$id")
+            # CloudDock: v2-tokens hebben het kale client-ID als aud; zonder dit geeft Save to Azure een 401 (30-12-2026)
+            [void]$AllAudiences.Add("$id")
         }
 
         # The dedicated CIPP-MCP resource app is the token audience for MCP calls, so add its
@@ -137,6 +139,8 @@ function Set-CippApiAuth {
         $AudienceList = [System.Collections.Generic.List[string]]::new()
         foreach ($ClientId in $ClientIds) {
             $AudienceList.Add("api://$ClientId")
+            # CloudDock: v2-tokens hebben het kale client-ID als aud; zonder dit geeft Save to Azure een 401 (30-12-2026)
+            if (-not [string]::IsNullOrEmpty($ClientId)) { $AudienceList.Add("$ClientId") }
         }
         if ($McpClientIds -and $env:WEBSITE_HOSTNAME) {
             $AudienceList.Add("https://$($env:WEBSITE_HOSTNAME)")
